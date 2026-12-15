@@ -25,6 +25,8 @@ pdf-unlock file.pdf -o out.pdf       # set the output file
 
 - Without `-o`, the output is `<name>_unlocked.pdf`. The original file is not modified.
 - Password lookup order: `-p`, the `PDF_PASSWORD` environment variable, then a prompt.
+- Avoid `-p` on shared machines: the password is visible in the process list and shell history. Prefer the prompt or `PDF_PASSWORD`.
+- Existing output files are not overwritten unless you pass `-f`/`--force`. Output is created with owner-only permissions (0600).
 - For PDFs that open normally but block printing or copying (permissions password), press Enter at the prompt to use an empty password.
 
 ## Exit codes
