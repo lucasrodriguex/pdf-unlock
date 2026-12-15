@@ -468,8 +468,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cryptography", specifier = ">=42" },
-    { name = "pypdf", specifier = ">=4.0" },
+    { name = "cryptography", specifier = ">=44" },
+    { name = "pypdf", specifier = ">=6.0" },
     { name = "pytest", marker = "extra == 'dev'" },
 ]
 provides-extras = ["dev"]
