@@ -4,7 +4,15 @@ CLI to remove the password from a PDF. You must know the password: this tool doe
 
 ## Installation
 
-Requires [Rust](https://rustup.rs/) (cargo).
+### 1. Prerequisites
+
+Install [Rust](https://rustup.rs/) (includes `cargo`) and make sure `~/.cargo/bin` is in your `PATH` (the rustup installer does this by default):
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+### 2. Install the command
 
 ```sh
 git clone git@github.com:lucasrodriguex/pdf-unlock.git
@@ -12,7 +20,28 @@ cd pdf-unlock
 cargo install --path .
 ```
 
-The `pdf-unlock` command becomes available globally (`~/.cargo/bin`).
+This builds a release binary and copies it to `~/.cargo/bin/pdf-unlock`, so `pdf-unlock` works from any directory.
+
+### 3. Verify
+
+```sh
+pdf-unlock --version
+```
+
+### Update
+
+Pull the latest changes and reinstall:
+
+```sh
+git pull
+cargo install --path . --force
+```
+
+### Uninstall
+
+```sh
+cargo uninstall pdf-unlock
+```
 
 ## Usage
 
