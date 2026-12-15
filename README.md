@@ -1,10 +1,10 @@
 # pdf-unlock
 
-CLI para remover a senha de um PDF. Você precisa saber a senha: a ferramenta não quebra senhas.
+CLI to remove the password from a PDF. You must know the password: this tool does not crack passwords.
 
-## Instalação
+## Installation
 
-Requer [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/).
 
 ```sh
 git clone git@github.com:lucasrodriguex/pdf-unlock.git
@@ -12,30 +12,30 @@ cd pdf-unlock
 uv tool install --editable .
 ```
 
-O comando `pdf-unlock` fica disponível globalmente (`~/.local/bin`).
+The `pdf-unlock` command becomes available globally (`~/.local/bin`).
 
-## Uso
+## Usage
 
 ```sh
-pdf-unlock arquivo.pdf                  # pede a senha sem exibir na tela
-pdf-unlock arquivo.pdf -p minhasenha    # senha pela linha de comando
-PDF_PASSWORD=minhasenha pdf-unlock arquivo.pdf
-pdf-unlock arquivo.pdf -o saida.pdf     # define o arquivo de saída
+pdf-unlock file.pdf                  # prompts for the password (hidden input)
+pdf-unlock file.pdf -p mypassword    # password on the command line
+PDF_PASSWORD=mypassword pdf-unlock file.pdf
+pdf-unlock file.pdf -o out.pdf       # set the output file
 ```
 
-- Sem `-o`, a saída é `<nome>_unlocked.pdf`. O original não é alterado.
-- Ordem de busca da senha: `-p`, variável `PDF_PASSWORD`, prompt.
-- PDFs que abrem normalmente mas bloqueiam imprimir/copiar (senha de permissões): pressione Enter no prompt, com senha vazia.
+- Without `-o`, the output is `<name>_unlocked.pdf`. The original file is not modified.
+- Password lookup order: `-p`, the `PDF_PASSWORD` environment variable, then a prompt.
+- For PDFs that open normally but block printing or copying (permissions password), press Enter at the prompt to use an empty password.
 
-## Códigos de saída
+## Exit codes
 
-| Código | Significado |
+| Code | Meaning |
 | --- | --- |
-| 0 | Sucesso |
-| 1 | Senha errada ou arquivo não encontrado |
-| 2 | Saída igual à entrada |
+| 0 | Success |
+| 1 | Wrong password or file not found |
+| 2 | Output path is the same as the input |
 
-## Desenvolvimento
+## Development
 
 ```sh
 uv sync --extra dev
