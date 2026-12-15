@@ -1,0 +1,14 @@
+[package]
+name = "pdf-unlock"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+lopdf = "0.48.0"
+rpassword = "7.5.5"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
+tempfile = "3.27.0"
