@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.errors import PyPdfError
 
 
 class UnlockError(Exception):
@@ -20,12 +21,25 @@ def default_output_path(source: Path) -> Path:
 def unlock_pdf(source: Path, output: Path, password: str) -> None:
     if not source.is_file():
         raise UnlockError(f"input file not found: {source!s} (expected an existing .pdf)")
-    reader = PdfReader(str(source))
-    if reader.is_encrypted and reader.decrypt(password) == 0:
-        raise UnlockError(f"wrong password for {source!s}")
-    writer = PdfWriter(clone_from=reader)
-    with output.open("wb") as handle:
-        writer.write(handle)
+    try:
+        reader = PdfReader(str(source))
+        if reader.is_encrypted and reader.decrypt(password) == 0:
+            raise UnlockError(f"wrong password for {source!s}")
+        writer = PdfWriter(clone_from=reader)
+        write_private(writer, output)
+    except (PyPdfError, OSError, ValueError) as error:
+        raise UnlockError(f"cannot process {source!s}: {error}") from error
+
+
+def write_private(writer: PdfWriter, output: Path) -> None:
+    """Write with owner-only permissions; refuse to follow an existing file."""
+    descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            writer.write(handle)
+    except BaseException:
+        output.unlink(missing_ok=True)
+        raise
 
 
 def resolve_password(cli_value: Optional[str]) -> str:
@@ -41,7 +55,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pdf-unlock", description=__doc__)
     parser.add_argument("input", type=Path, help="encrypted PDF")
     parser.add_argument("-o", "--output", type=Path, help="output path (default: <name>_unlocked.pdf)")
-    parser.add_argument("-p", "--password", help="password (else $PDF_PASSWORD, else prompt)")
+    parser.add_argument(
+        "-p", "--password",
+        help="password (else $PDF_PASSWORD, else prompt). Visible in the process list and shell history; prefer the prompt",
+    )
+    parser.add_argument("-f", "--force", action="store_true", help="overwrite the output file if it exists")
     return parser
 
 
@@ -51,6 +69,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     if output.resolve() == args.input.resolve():
         print(f"error: output must differ from input: {output!s}", file=sys.stderr)
         return 2
+    if args.force:
+        output.unlink(missing_ok=True)
     try:
         unlock_pdf(args.input, output, resolve_password(args.password))
     except UnlockError as error:
